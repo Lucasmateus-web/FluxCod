@@ -18,5 +18,5 @@ Flux.hero=['mare','sinal','orbita'];
 Flux.trend=['gelo','vidro'];
 Flux.cont=[['cidade','T1 E4, restam 18 min'],['sinal','T1 E2, restam 31 min'],['orbita','Restam 52 min']];
 Flux.apps=[['tv','TV ao vivo'],['plug','HDMI'],['photo','Galeria'],['music','Música'],['web','Navegador'],['game','Jogos'],['file','Arquivos'],['radio','Rádio']];
-Flux.profiles=[['Sala','#1487b4'],['Quarto','#5b63c9'],['Convidado','#5d6a74']];
-Flux.notes=[['Atualização disponível','A versão 1.2 traz o tema Grafite.','layers'],['Novo episódio','Sinal Profundo, episódio 3.','play'],['HDMI 2 conectado','Um dispositivo foi reconhecido.','plug']];
+Flux.profiles=[['Sala','#4c7f8d'],['Quarto','#75749b'],['Convidado','#6b7379']];
+Flux.notes=[['Atualização disponível','A versão 1.3 traz cores mais suaves.','layers'],['Novo episódio','Sinal Profundo, episódio 3.','play'],['HDMI 2 conectado','Um dispositivo foi reconhecido.','plug']];

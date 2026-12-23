@@ -30,6 +30,34 @@ Sem `backdrop-filter`, `gap` em flexbox, `inset`, `aspect-ratio`, `?.` ou `??`. 
 
 Para testar em outro motor: `CHROME=/caminho/do/chrome npm test`.
 
+## Instalar na TV LG
+
+Você precisa de um computador com Node.js na mesma rede da TV e de uma conta gratuita em https://webostv.developer.lge.com.
+
+**Na TV**
+
+1. Na loja de apps da LG, instale o **Developer Mode**.
+2. Abra o app, entre com a conta de desenvolvedor e ative **Dev Mode Status**. A TV reinicia.
+3. Abra o Developer Mode de novo e ligue **Key Server**. Anote o IP e a senha de 6 caracteres (Passphrase).
+
+**No computador**
+
+    npm install -g @webos-tools/cli
+    ares-config --profile tv
+    ares-setup-device
+
+No último comando, escolha `add` e informe: nome `minhatv`, o IP da TV, porta `9922`, usuário `prisoner`. Não há senha nesta etapa. Depois:
+
+    ares-novacom --device minhatv --getkey
+    ares-install --device minhatv com.fluxcode.tv_1.3.0_all.ipk
+    ares-launch --device minhatv com.fluxcode.tv
+
+O `--getkey` pede a Passphrase, com maiúsculas e minúsculas iguais às da TV. Rode o `ares-install` na pasta onde está o `.ipk`.
+
+**Mantendo o app instalado**
+
+O Modo Desenvolvedor tem prazo. Abra o app Developer Mode e use **EXTEND** antes que o tempo acabe: quando a sessão expira, a TV remove os apps instalados por ele.
+
 ## Falta conectar
 
 - Abertura real de aplicativos e entradas HDMI
