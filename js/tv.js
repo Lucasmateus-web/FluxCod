@@ -13,7 +13,14 @@ T.hasKey=function(){return!!get(KS)};
 /* Luna */
 function luna(uri,p,cb){var B=window.PalmServiceBridge||window.WebOSServiceBridge;if(!B){cb({returnValue:false,errorText:'fora da TV'});return}
  var b=new B();bridges.push(b);b.onservicecallback=function(m){var r;try{r=JSON.parse(m)}catch(e){r={returnValue:false,errorText:'resposta invalida'}}if(!p.subscribe){var i=bridges.indexOf(b);if(i>=0)bridges.splice(i,1)}cb(r)};
- try{b.call('luna://'+uri,JSON.stringify(p))}catch(e){cb({returnValue:false,errorText:String(e)})}}
+ try{b.call('luna://'+uri,JSON.stringify(p))}catch(e){cb({returnValue:false,errorText:String(e)})}return b}
+/* Mesmo jeito de um WebSocket, mas feito pelo auxiliar do app (service/) */
+function Aux(){var me=this;me.readyState=0;function end(){if(me.readyState<3){me.readyState=3;if(me.onclose)me.onclose()}}
+ me.b=luna('com.fluxcode.tv.service/conectar',{subscribe:true},function(r){if(me.readyState>2)return;if(r.returnValue===false||r.evento==='fechado')return end();
+  if(r.evento==='aberto'){me.readyState=1;me.onopen()}else if(r.evento==='mensagem'&&me.onmessage)me.onmessage({data:r.dados})});
+ me.send=function(t){luna('com.fluxcode.tv.service/enviar',{dados:t},function(){})};
+ me.close=function(){me.readyState=3;if(me.b&&me.b.cancel)me.b.cancel()}}
+function icons(L){var i=0;(function go(){var x=L[i++];if(!x)return cache();if(!x.icon||x.icon.indexOf('data:')===0)return go();luna('com.fluxcode.tv.service/icone',{url:x.icon},function(r){if(r.returnValue!==false&&r.dados){x.icon=icon(r.dados);changed()}go()})})()}
 /* Normalizacao */
 var PAL=['#3d6f80','#4d5f8c','#6b5f86','#3f7a70','#7a6757','#566b7a','#80606c'];
 function hash(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
@@ -23,7 +30,7 @@ function mk(type,id,t,o){return Object.assign({type:type,id:String(id),t:String(
 function isInput(id){return/\.(hdmi\d|externalinput|av\d|scart|component)/i.test(id)}
 function cache(){put(KC,{apps:T.apps,inputs:T.inputs,channels:T.channels.slice(0,300)})}
 function setApps(L){var seen={};T.apps=L.filter(function(a){return a&&a.id&&a.id.indexOf(SELF)!==0&&!isInput(a.id)&&!seen[a.id]&&(seen[a.id]=1)}).map(function(a){
-  var s=/^com\.(webos|lge|palm)\./.test(a.id);return mk('app',a.id,a.title,{icon:a.largeIcon||a.icon,color:a.iconColor||a.bgColor,sub:F.streaming.test(a.id)?'Streaming':s?'Da TV':'Aplicativo',x:{cat:F.streaming.test(a.id)?'s':s?'t':'o'}})});full=true;cache();changed()}
+  var s=/^com\.(webos|lge|palm)\./.test(a.id);return mk('app',a.id,a.title,{icon:a.largeIcon||a.icon,color:a.iconColor||a.bgColor,sub:F.streaming.test(a.id)?'Streaming':s?'Da TV':'Aplicativo',x:{cat:F.streaming.test(a.id)?'s':s?'t':'o'}})});if(T.via==='aux')icons(T.apps);full=true;cache();changed()}
 function setInputs(L){T.inputs=(L||[]).filter(function(d){return d&&(d.id||d.appId)}).map(function(d){var c=d.connected!==false&&d.connected!=='false',id=d.id||d.appId;
   return mk('input',id,d.label||d.deviceName||String(id).replace('_',' '),{icon:'',sub:(d.label&&d.id&&d.label!==String(d.id).replace('_',' ')?String(d.id).replace('_',' ')+', ':'')+(c?'conectada':'sem sinal'),x:{app:d.appId||'com.webos.app.'+String(id).toLowerCase().replace('_',''),on:c}})});cache();changed()}
 function setChannels(L){T.channels=(L||[]).filter(function(c){return c&&c.channelId&&!c.Invisible}).map(function(c){return mk('channel',c.channelId,c.channelName||'Canal',{sub:'Canal '+(c.channelNumber||''),x:{num:String(c.channelNumber||'')}})});cache();changed()}
@@ -38,17 +45,20 @@ function load(){
  send('request','ssap://tv/getChannelList',{},function(r){if(r.channelList)setChannels(r.channelList)});
  send('subscribe','ssap://tv/getCurrentChannel',{},function(r){if(r.channelId){T.channel=r.channelId;changed()}});
 }
-T.connect=function(asked){
- if(ws&&ws.readyState<2)return;clearTimeout(timer);var key=get(KS),done=false,s;if(!key&&!asked)return;
+T.via=get('fluxcode-via')||'ws';
+T.connect=function(asked,again){
+ if(ws&&ws.readyState<2)return;clearTimeout(timer);var key=get(KS),done=false,heard=false,s;if(!key&&!asked)return;
  state(key?'joining':'asking');
- try{s=ws=new WebSocket(PORT)}catch(e){state('fail','socket');return}
- var limit=setTimeout(function(){if(!done){end(key?'fail':'timeout')}},key?8000:90000);
- function end(why){if(done&&why!=='drop')return;clearTimeout(limit);if(ws===s)ws=null;wait={};try{s.onclose=null;s.close()}catch(e){}
+ try{s=ws=T.via==='aux'?new Aux():new WebSocket(PORT)}catch(e){state('fail','socket');return}
+ var limit=setTimeout(function(){if(!done){end(key?'fail':'timeout')}},key?8000:90000),mute=setTimeout(function(){if(!heard)end('mudo')},7000);
+ function end(why){if(done&&why!=='drop')return;clearTimeout(limit);clearTimeout(mute);if(ws===s)ws=null;wait={};try{s.onclose=null;s.close()}catch(e){}
+  /* A TV nem respondeu: tenta uma vez pelo outro caminho */
+  if(!heard&&!again&&T.real){T.via=T.via==='aux'?'ws':'aux';T.connect(asked,true);return}
   if(why==='refused'){state('refused');return}state('fail',why);
   if(get(KS)&&tries<3&&!document.hidden)timer=setTimeout(function(){T.connect()},[2000,5000,15000][tries++])}
  s.onopen=function(){var p={forcePairing:false,pairingType:'PROMPT',manifest:{manifestVersion:1,appVersion:'2.0',permissions:['READ_INSTALLED_APPS','LAUNCH','CONTROL_AUDIO','READ_INPUT_DEVICE_LIST','CONTROL_INPUT_TV','READ_TV_CHANNEL_LIST','READ_CURRENT_CHANNEL']}};if(key)p['client-key']=key;s.send(JSON.stringify({type:'register',id:'reg',payload:p}))};
- s.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(x){return}
-  if(m.id==='reg'){if(m.type==='registered'){done=true;tries=0;clearTimeout(limit);if(m.payload&&m.payload['client-key'])put(KS,m.payload['client-key']);state('ok');load()}
+ s.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(x){return}heard=true;
+  if(m.id==='reg'){if(m.type==='registered'){done=true;tries=0;put('fluxcode-via',T.via);clearTimeout(limit);if(m.payload&&m.payload['client-key'])put(KS,m.payload['client-key']);state('ok');load()}
    else if(m.type==='error'){if(key){try{localStorage.removeItem(KS)}catch(x){}key=null}end(/denied|reject|cancel|403/i.test(m.error||'')?'refused':String(m.error||'erro'))}
    else if(m.payload&&m.payload.pairingType==='PROMPT')state('asking');return}
   var w=wait[m.id];if(!w)return;if(!w.keep)delete wait[m.id];var r=m.payload||{};if(m.type==='error'){r=Object.assign({},r,{returnValue:false,errorText:m.error||r.errorText})}w.cb(r)};

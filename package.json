@@ -1,15 +1,18 @@
 {
   "name": "fluxcode",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "description": "FluxCode: Home flutuante para Smart TVs LG webOS",
   "scripts": {
     "preview": "node tools/bundle.js",
-    "test": "node tests/remote.test.js",
-    "package": "node tools/stage.js && ares-package dist/app -o dist"
+    "ligar": "node tools/ao-ligar.js",
+    "test": "node tests/remote.test.js && node tests/ligar.test.js",
+    "package": "node tools/stage.js && ares-package dist/app service -o dist"
   },
   "devDependencies": {
-    "puppeteer-core": "5.5.0",
-    "ws": "^7.5.16"
+    "puppeteer-core": "5.5.0"
+  },
+  "dependencies": {
+    "ws": "7.5.16"
   }
 }

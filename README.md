@@ -6,6 +6,7 @@ Home flutuante para Smart TVs LG webOS, com os aplicativos, entradas, canais e v
 
 - **API pública da LG (Luna):** modelo, rede, abrir aplicativos e conferir se um app está instalado.
 - **Serviço de controle remoto da LG (SSAP), dentro da própria TV:** lista completa de aplicativos com ícones, entradas, canais e volume. Na primeira vez, a TV pergunta se você permite. A chave fica salva só no app, e nada sai da TV.
+- **Auxiliar (`service/`):** algumas TVs novas recusam a conexão feita pela tela do app. Nesse caso, um pequeno serviço do próprio FluxCode conecta, com a mesma permissão.
 - **Sem permissão:** aparecem só apps conhecidos que a TV confirma como instalados.
 
 Não dá para ler o conteúdo interno de outros apps (como a lista "Continuar assistindo" da Netflix): a LG não libera isso para aplicativos comuns.
@@ -60,7 +61,7 @@ Você precisa de um computador com Node.js na mesma rede da TV e de uma conta gr
 No último comando, escolha `add` e informe: nome `minhatv`, o IP da TV, porta `9922`, usuário `prisoner`. Não há senha nesta etapa. Depois:
 
     ares-novacom --device minhatv --getkey
-    ares-install --device minhatv com.fluxcode.tv_3.0.0_all.ipk
+    ares-install --device minhatv com.fluxcode.tv_3.1.0_all.ipk
     ares-launch --device minhatv com.fluxcode.tv
 
 O `--getkey` pede a Passphrase, com maiúsculas e minúsculas iguais às da TV. Rode o `ares-install` na pasta onde está o `.ipk`.
@@ -74,7 +75,20 @@ O Modo Desenvolvedor tem prazo. Abra o app Developer Mode e use **EXTEND** antes
     git pull
     npm install
     npm run package
-    ares-install --device minhatv dist/com.fluxcode.tv_3.0.0_all.ipk
+    ares-install --device minhatv dist/com.fluxcode.tv_3.1.0_all.ipk
     ares-launch --device minhatv com.fluxcode.tv
+
+## Abrir ao ligar a TV
+
+A LG não permite que um aplicativo comum abra sozinho quando a TV liga. O vigia do computador contorna essa falta sem alterar a TV: ele percebe a tela inicial da LG e abre o FluxCode.
+
+    npm run ligar -- IP_DA_TV            # testa e pede permissão na TV
+    npm run ligar -- IP_DA_TV instalar   # inicia junto com o Windows
+    npm run ligar -- remover             # desfaz
+
+- Só funciona com o computador ligado e na mesma rede.
+- O botão Início também leva ao FluxCode. Apertado duas vezes em 3 segundos, fica na tela da LG. Para não mexer nele, acrescente `--so-ao-ligar`.
+- Se a TV ligar em uma entrada HDMI ou em outro app, o vigia não interrompe.
+- A permissão e a identidade da TV ficam em `%APPDATA%\FluxCode\vigia.json`, só no seu computador.
 
 As artes foram criadas para este projeto. As fontes Unbounded e Figtree usam a licença OFL, incluída em `assets/fonts`.

@@ -1,0 +1,5 @@
+{
+  "id": "com.fluxcode.tv.service",
+  "description": "Ponte local do FluxCode com a TV",
+  "services": [{ "name": "com.fluxcode.tv.service", "description": "Lista de aplicativos, entradas e volume" }]
+}
