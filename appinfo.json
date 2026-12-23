@@ -1,0 +1,14 @@
+{
+  "id": "com.fluxcode.tv",
+  "version": "1.2.0",
+  "vendor": "FluxCode",
+  "type": "web",
+  "main": "index.html",
+  "title": "FluxCode",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "resolution": "1920x1080",
+  "bgColor": "#0b0c0e",
+  "disableBackHistoryAPI": true,
+  "requiredACG": []
+}
