@@ -1,7 +1,7 @@
 /* Preferencias salvas na TV. */
 (function(F){'use strict';
 var KEY='fluxcode-v2';
-F.defaults={tema:'abissal',viva:true,fx:'poeira',trans:'deslizar',ring:'contorno',auto:true,every:8,idle:1,alpha:2,dim:0,scale:1,still:false,night:false,pins:null,recent:[],asked:false};
+F.defaults={tema:'abissal',viva:true,fundo:true,fx:'poeira',trans:'deslizar',ring:'contorno',auto:true,every:8,idle:1,alpha:2,dim:0,scale:1,still:false,night:false,pins:null,recent:[],asked:false};
 var s;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 F.S=Object.assign({},F.defaults,s||{});
 if(!s&&window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)F.S.still=true;

@@ -26,7 +26,7 @@ service.register('icone', m => {
   const q = (u[1] === 'https' ? https : http).get({ host: '127.0.0.1', port: +u[2], path: u[3], rejectUnauthorized: false, timeout: 5000 }, r => {
     const t = String(r.headers['content-type'] || '').split(';')[0], b = []; let n = 0;
     if (r.statusCode !== 200) { r.resume(); return nao('codigo ' + r.statusCode); }
-    r.on('data', d => { n += d.length; if (n > 400000) { q.abort(); nao('grande'); } else b.push(d); });
+    r.on('data', d => { n += d.length; if (n > 3000000) { q.abort(); nao('grande'); } else b.push(d); });
     r.on('end', () => { const B = Buffer.concat(b), tipo = /^image\/(png|jpeg|webp|gif)$/.test(t) ? t : B[0] === 0x89 ? 'image/png' : B[0] === 0xff ? 'image/jpeg' : ''; tipo ? fim({ returnValue: true, dados: 'data:' + tipo + ';base64,' + B.toString('base64') }) : nao('tipo'); });
   });
   q.on('error', e => nao(e.code || 'erro')); q.on('timeout', () => { q.abort(); nao('tempo'); });

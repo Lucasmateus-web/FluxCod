@@ -1,6 +1,6 @@
 /* Montagem da Home, slides automaticos, acoes e entrada do controle remoto. */
 (function(F){'use strict';
-var $=function(i){return document.getElementById(i)},tv=$('tv'),ic=F.ic,at=F.at,esc=F.esc,T=F.tv,view='apps',tab='',X=0,sel=null,shown='',prev=null,when=0;
+var $=function(i){return document.getElementById(i)},tv=$('tv'),ic=F.ic,at=F.at,esc=F.esc,T=F.tv,view='apps',tab='',X=0,sel=null,shown='',own=false,prev=null,when=0;
 $('defs').innerHTML=Object.keys(F.icons).map(function(k){return'<symbol id="i-'+k+'" viewBox="0 0 24 24">'+F.icons[k]+'</symbol>'}).join('');
 F.back='hero-go';
 function sb(k,i,t,a){return'<div class="f"'+at('side',k,a)+' aria-label="'+t+'"><b>'+ic(i)+'</b><span>'+t+'</span></div>'}
@@ -33,32 +33,34 @@ function ago(t){var m=Math.round((Date.now()-t)/60000);return m<2?'Agora há pou
 function row(n){X=n;$('rec').style.transform='translateX('+-n*218+'px)'}
 function fresh(){var e=$('rec');e.classList.remove('fresh');void e.offsetWidth;e.classList.add('fresh')}
 function letters(t){var n=0;return t.split(' ').map(function(w){return'<span>'+w.split('').map(function(c){return'<i style="animation-delay:'+Math.min(n++,26)*24+'ms">'+esc(c)+'</i>'}).join('')+'</span>'}).join(' ')}
-function show(mode,back){var x=sel,id=(x?key(x):'vazio')+F.S.tema,t=$('ht'),R=reel(),at0=x?R.map(key).indexOf(key(x)):-1;
+function show(mode,back){var x=sel,mine=own&&F.S.fundo&&x&&x.type!=='input',id=(x?key(x):'vazio')+F.S.tema+(mine?'app':''),t=$('ht'),R=reel(),at0=x?R.map(key).indexOf(key(x)):-1;
  $('hb').children[0].lastChild.textContent=x?'Abrir':'Conectar à TV';$('hb').children[1].lastChild.textContent=x&&pinned(x)?'Desafixar':'Fixar';
  html('pg',R.map(function(r,i){return'<u class="'+(i===at0?'cur':'')+'"><i></i></u>'}).join(''));
- if(id===shown)return;shown=id;when=Date.now();F.slide(F.scene(cena()),mode,back);F.tint(x&&x.color);t.classList.add('out');
+ if(id===shown)return;shown=id;when=Date.now();F.tint(x&&x.color);if(mine)F.appScene(x,function(cv){if(shown!==id)return;F.slide(cv,mode,back);F.tint(cv.main)});else F.slide(F.scene(cena()),mode,back);t.classList.add('out');
  clearTimeout(show.t);show.t=setTimeout(function(){var big=mode==='auto'&&!F.S.still,n=x?x.t:'Bem-vindo',h=t.children[1];
-  t.className=big?'big':'';$('hk').innerHTML=x?F.icon(x)+'<span>'+esc(x.sub)+'</span>':'';h.className=n.length>15?'lg':'';h.innerHTML=big?letters(n):esc(n);
+  t.className=(big?'big':'')+(mine?' mine':'');$('hk').innerHTML=x?F.icon(x)+'<span>'+esc(x.sub)+'</span>':'';h.className=n.length>15?'lg':'';h.innerHTML=big?letters(n):esc(n);
   t.children[2].textContent=!x?'Conecte uma vez para reunir aqui os aplicativos, entradas e canais da sua TV.':x.type==='input'?(x.on?'Um aparelho está ligado nesta entrada.':'Ligue um aparelho nesta entrada para ver a imagem.'):x.type==='channel'?'Assista agora na TV ao vivo.':line(x)},mode==='auto'&&!F.S.still?330:150)}
 /* Slides seguidos nunca repetem a cena */
 function cena(){var i=sel?reel().map(key).indexOf(key(sel)):0;return i>=0?i:sel.scene}
 function line(x){var r=F.S.recent.filter(function(r){return r.k===key(x)})[0],h=new Date().getHours();return r?'Você abriu '+ago(r.at).replace(/^./,function(c){return c.toLowerCase()})+'.':x.cat==='s'?(h<5?'Para a madrugada.':h<12?'Uma boa companhia para a manhã.':h<18?'Uma pausa para a tarde.':'A noite é sua. Dê o play.'):'Instalado na sua TV e pronto para abrir.'}
 /* Passagem automatica: qualquer tecla reinicia a contagem */
 var timer;
-function next(mode,back){var R=reel();if(!R.length)return;var i=sel?R.map(key).indexOf(key(sel)):-1,x=R[(i+(back?-1:1)+R.length)%R.length];if(sel&&key(x)===key(sel))return;prev=sel;sel=x;show(mode||'auto',back)}
+function next(mode,back){var R=reel();if(!R.length)return;var i=sel?R.map(key).indexOf(key(sel)):-1,x=R[(i+(back?-1:1)+R.length)%R.length];if(sel&&key(x)===key(sel))return;prev=sel;sel=x;own=false;show(mode||'auto',back)}
 F.arm=function(){clearTimeout(timer);tv.classList.remove('run');var b=$('hb').children[3];if(b){b.firstChild.innerHTML=ic(F.S.auto?'pause':'play');b.setAttribute('aria-label',F.S.auto?'Pausar slides':'Continuar slides')}$('pg').classList.toggle('st',!F.S.auto);
+ /* em cima de um app, o fundo dele fica; os slides voltam ao sair dali ou na vitrine */
+ if(F.S.fundo&&F.cur&&F.cur.dataset.a.indexOf('run:')===0&&!tv.classList.contains('vitrine'))return;
  if(!F.S.auto||F.open||busy||document.hidden||reel().length<2)return;void tv.offsetWidth;tv.classList.add('run');timer=setTimeout(function(){next('auto');F.arm()},F.S.every*1000)};
 F.demo=function(){shown='';F.slide(F.scene(cena()+1+Math.floor(Math.random()*3)),'auto')};
 /* Vitrine */
-var idleT;function idle(){clearTimeout(idleT);if(F.S.idle)idleT=setTimeout(function(){if(F.open||busy)return idle();tv.classList.add('vitrine')},F.S.idle*60000)}
-F.idle=function(){tv.classList.add('vitrine')};
+var idleT;function idle(){clearTimeout(idleT);if(F.S.idle)idleT=setTimeout(function(){if(F.open||busy)return idle();F.idle()},F.S.idle*60000)}
+F.idle=function(){tv.classList.add('vitrine');F.arm()};
 function wake(){idle();if(tv.classList.contains('vitrine')){tv.classList.remove('vitrine');F.arm();return true}F.arm();return false}
 var selT;
 F.onfocus=function(e){var z=e.dataset.z,a=e.dataset.a;
  if(z==='apps'&&$('gg')){var i=F.list('apps').indexOf(e),r=Math.floor(i/6),y=Math.max(0,Math.min(r-1,Math.ceil(T.apps.length/6)-3))*200;F.gy=y;$('gg').style.transform='translateY('+-y+'px)'}
  if(!F.open){tv.classList.toggle('side',z==='side');if(z!=='side')F.back=F.key;
   if(z==='rec'){var j=F.list('rec').indexOf(e);if(j<X)row(j);else if(j>X+6)row(j-6)}
-  clearTimeout(selT);if(a.indexOf('run:')===0)selT=setTimeout(function(){var x=byKey(a.slice(4));if(x){sel=x;show('foco')}},190)}
+  clearTimeout(selT);if(a.indexOf('run:')===0)selT=setTimeout(function(){var x=byKey(a.slice(4));if(x){sel=x;own=true;show('foco')}},150);F.arm()}
  if(F.onpan)F.onpan()};
 F.toast=function(t){var e=$('toast');e.firstChild.textContent=t;e.classList.add('on');clearTimeout(F.toast.t);F.toast.t=setTimeout(function(){e.classList.remove('on')},2600)};
 /* Abertura: o item cresce ate ocupar a tela e so entao a TV troca de app */
@@ -87,7 +89,7 @@ function act(){var e=F.cur;if(!e)return;var a=e.dataset.a,i=a.indexOf(':'),c=i<0
  case'mute':T.mute();F.paint();break;
  case'tema':S.tema=v;F.apply();F.wipe();show('auto');F.paint();break;
  case'opt':F.opt(v,1);break;
- case'tog':S[v]=!S[v];F.apply();if(v==='viva')F.tint(sel&&sel.color);F.paint();break;
+ case'tog':S[v]=!S[v];F.apply();if(v==='viva')F.tint(sel&&sel.color);if(v==='fundo')show('foco');F.paint();break;
  case'adj':if(v==='vol')break;var end={alpha:S.alpha===4,scale:S.scale===2,dim:S.dim===0}[v];F.adj(v,end?-4:1);break;
  case'cat':F.enterCat();break;case'key':F.type(v);break;case'del':F.type(null);break;
  case'reset':F.S=Object.assign({},F.defaults,{pins:S.pins,recent:S.recent,asked:S.asked});F.apply();show('auto');F.paint();F.toast('Padrões restaurados');break}}

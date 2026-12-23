@@ -12,6 +12,7 @@ await g.evaluateOnNewDocument(TV.bridge);await g.goto('file://'+path.resolve(__d
 eq('tela barrada pela TV',tv.barrados>0,true);eq('apps pelo auxiliar',await g.evaluate(()=>[Flux.tv.link,Flux.tv.via,Flux.tv.apps.length,Flux.tv.inputs.length,Flux.tv.volume]),['ok','aux',23,3,12]);
 eq('icones embutidos',await g.evaluate(()=>Flux.tv.apps.filter(a=>a.icon.indexOf('data:image/png')===0).length),22);eq('um pedido so',tv.prompts,1);
 await g.evaluate(()=>Flux.tv.setVolume(33));await w(300);eq('volume',tv.vol,33);
+const cena=id=>g.evaluate(id=>new Promise(r=>{let c;Flux.appScene(Flux.tv.find('app',id),v=>c=v);setTimeout(()=>r([!!c.real,c.main]),1500)}),id);eq('fundo com a tela de abertura do app',(await cena('netflix'))[0],true);eq('tela lisa e trocada pelo cenario',(await cena('youtube.leanback.v4'))[0],false);
 const n=tv.barrados;await g.reload();await w(2200);eq('segunda vez vai direto',await g.evaluate(()=>[Flux.tv.link,Flux.tv.via]),['ok','aux']);eq('sem nova recusa',[tv.barrados,tv.prompts],[n,1]);
 const no=[];M.icone[0]({payload:{url:'http://192.168.0.1:80/x'},respond:r=>no.push(r.errorText)});eq('icone so da TV',no,['endereco']);await b.close();await tv.stop()}
 /* vigia */

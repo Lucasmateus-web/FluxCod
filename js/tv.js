@@ -30,7 +30,7 @@ function mk(type,id,t,o){return Object.assign({type:type,id:String(id),t:String(
 function isInput(id){return/\.(hdmi\d|externalinput|av\d|scart|component)/i.test(id)}
 function cache(){put(KC,{apps:T.apps,inputs:T.inputs,channels:T.channels.slice(0,300)})}
 function setApps(L){var seen={};T.apps=L.filter(function(a){return a&&a.id&&a.id.indexOf(SELF)!==0&&!isInput(a.id)&&!seen[a.id]&&(seen[a.id]=1)}).map(function(a){
-  var s=/^com\.(webos|lge|palm)\./.test(a.id);return mk('app',a.id,a.title,{icon:a.largeIcon||a.icon,color:a.iconColor||a.bgColor,sub:F.streaming.test(a.id)?'Streaming':s?'Da TV':'Aplicativo',x:{cat:F.streaming.test(a.id)?'s':s?'t':'o'}})});if(T.via==='aux')icons(T.apps);full=true;cache();changed()}
+  var s=/^com\.(webos|lge|palm)\./.test(a.id);return mk('app',a.id,a.title,{icon:icon(a.extraLargeIcon)||icon(a.mediumLargeIcon)||icon(a.largeIcon)||a.icon,color:a.iconColor||a.bgColor,sub:F.streaming.test(a.id)?'Streaming':s?'Da TV':'Aplicativo',x:{splash:[a.splashBackground,a.bgImage,(a.bgImages||[])[0],a.imageForRecents].map(icon).filter(Boolean),cat:F.streaming.test(a.id)?'s':s?'t':'o'}})});if(T.via==='aux')icons(T.apps);full=true;cache();changed()}
 function setInputs(L){T.inputs=(L||[]).filter(function(d){return d&&(d.id||d.appId)}).map(function(d){var c=d.connected!==false&&d.connected!=='false',id=d.id||d.appId;
   return mk('input',id,d.label||d.deviceName||String(id).replace('_',' '),{icon:'',sub:(d.label&&d.id&&d.label!==String(d.id).replace('_',' ')?String(d.id).replace('_',' ')+', ':'')+(c?'conectada':'sem sinal'),x:{app:d.appId||'com.webos.app.'+String(id).toLowerCase().replace('_',''),on:c}})});cache();changed()}
 function setChannels(L){T.channels=(L||[]).filter(function(c){return c&&c.channelId&&!c.Invisible}).map(function(c){return mk('channel',c.channelId,c.channelName||'Canal',{sub:'Canal '+(c.channelNumber||''),x:{num:String(c.channelNumber||'')}})});cache();changed()}
@@ -64,6 +64,8 @@ T.connect=function(asked,again){
   var w=wait[m.id];if(!w)return;if(!w.keep)delete wait[m.id];var r=m.payload||{};if(m.type==='error'){r=Object.assign({},r,{returnValue:false,errorText:m.error||r.errorText})}w.cb(r)};
  s.onerror=function(){};s.onclose=function(){if(done){done=false;end('drop')}else end('closed')};
 };
+/* Imagem da propria TV como dado, para o fundo do aplicativo */
+T.image=function(u,cb){if(!u||u.indexOf('data:')===0)return cb(u||null);luna('com.fluxcode.tv.service/icone',{url:u},function(r){cb(r.returnValue!==false&&r.dados?r.dados:null)})};
 /* Acoes */
 T.open=function(x,cb){function ok(r){cb(r.returnValue!==false&&!r.errorText,r)}
  function viaLuna(id){luna('com.webos.applicationManager/launch',{id:id},function(r){if(r.returnValue!==false&&!r.errorCode)return cb(true,r);if(T.link==='ok')send('request','ssap://system.launcher/launch',{id:id},ok);else cb(false,r)})}
@@ -77,7 +79,7 @@ function probe(){var got=[],left=F.catalog.length;F.catalog.forEach(function(c,i
   if(--left===0&&!full&&got.length){setApps(got.sort(function(a,b){return a[0]-b[0]}).map(function(g){return g[1]}));full=false}})})}
 T.start=function(){
  if(window.FLUX_DEMO&&!T.real){window.FLUX_DEMO(T,{apps:setApps,inputs:setInputs,channels:setChannels});return}
- var c=get(KC);if(c){T.apps=c.apps||[];T.inputs=c.inputs||[];T.channels=c.channels||[]}
+ var c=get(KC);if(c){T.apps=(c.apps||[]).map(function(a){a.splash=a.splash||[];return a});T.inputs=c.inputs||[];T.channels=c.channels||[]}
  luna('com.webos.service.tv.systemproperty/getSystemInfo',{keys:['modelName','firmwareVersion','UHD','sdkVersion']},function(r){if(r.returnValue!==false){T.info=r;changed()}});
  luna('com.palm.connectionmanager/getStatus',{subscribe:true},function(r){if(r.returnValue===false)return;var w=r.wifi||{},e=r.wired||{};T.net=e.state==='connected'?'Cabo':w.state==='connected'?(w.ssid||'Wi-Fi'):'Sem rede';T.online=!!r.isInternetConnectionAvailable;changed()});
  luna('com.webos.service.eim/getAllInputStatus',{subscribe:true},function(r){if(r.devices&&T.link!=='ok')setInputs(r.devices)});

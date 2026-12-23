@@ -23,6 +23,7 @@ Sem `backdrop-filter`, `gap` em flexbox, `inset`, `aspect-ratio`, `?.` ou `??`. 
 ## Estrutura
 
 - `css/tokens.css`: raios, sombras, tempos e os oito temas de cor
+- `js/cena.js`: fundo próprio de cada aplicativo (tela de abertura, ícone e cor)
 - `js/fx.js`: cenas por tema, efeitos de ambiente e transições do slide
 - `css/app.css`: componentes
 - `js/tv.js`: ponte com a TV
@@ -61,7 +62,7 @@ Você precisa de um computador com Node.js na mesma rede da TV e de uma conta gr
 No último comando, escolha `add` e informe: nome `minhatv`, o IP da TV, porta `9922`, usuário `prisoner`. Não há senha nesta etapa. Depois:
 
     ares-novacom --device minhatv --getkey
-    ares-install --device minhatv com.fluxcode.tv_3.1.0_all.ipk
+    ares-install --device minhatv com.fluxcode.tv_3.2.0_all.ipk
     ares-launch --device minhatv com.fluxcode.tv
 
 O `--getkey` pede a Passphrase, com maiúsculas e minúsculas iguais às da TV. Rode o `ares-install` na pasta onde está o `.ipk`.
@@ -75,7 +76,7 @@ O Modo Desenvolvedor tem prazo. Abra o app Developer Mode e use **EXTEND** antes
     git pull
     npm install
     npm run package
-    ares-install --device minhatv dist/com.fluxcode.tv_3.1.0_all.ipk
+    ares-install --device minhatv dist/com.fluxcode.tv_3.2.0_all.ipk
     ares-launch --device minhatv com.fluxcode.tv
 
 ## Abrir ao ligar a TV
