@@ -1,45 +1,52 @@
-/* Paineis flutuantes: aplicativos, configuracoes, menu rapido, avisos, perfil, detalhes e busca. */
+/* Paineis flutuantes: todos os apps, volume, configuracoes, busca e acesso a TV. */
 (function(F){'use strict';
-var $=function(i){return document.getElementById(i)},tv=$('tv'),ic=F.ic,cat=0,ret=null,q='';
-F.det='mare';F.open=null;
-F.at=function(z,k,a){return' role="button" data-z="'+z+'" data-k="'+z+'-'+k+'" data-a="'+a+'"'};
-F.bg=function(k){return'background-image:url(\''+F.art(k)+'\');background-position:'+F.works[k].p};
-F.app=function(z){return F.apps.map(function(a,i){return'<div class="f app"'+F.at(z,i,'app:'+i)+'>'+ic(a[0])+'<span>'+a[1]+'</span></div>'}).join('')};
+var $=function(i){return document.getElementById(i)},tv=$('tv'),ic=F.ic,esc=F.esc,cat=0,ret=null,q='';
+F.open=null;
+F.at=function(z,k,a){return' role="button" data-z="'+z+'" data-k="'+z+'-'+esc(k)+'" data-a="'+esc(a)+'"'};
+F.run=function(x){return'run:'+x.type+':'+x.id};
+/* Icone real da TV; a inicial fica por baixo caso a imagem nao carregue */
+F.icon=function(x){return'<div class="ico" style="background:'+x.color+'">'+(x.type==='input'?ic('plug'):x.type==='channel'?'<b>'+esc(x.num)+'</b>':'<b>'+esc(x.t.charAt(0).toUpperCase())+'</b>')+(x.icon?'<img alt="" src="'+esc(x.icon)+'">':'')+'</div>'};
+F.row=function(z,x,sub){return'<div class="f cw"'+F.at(z,x.type+x.id,F.run(x))+'>'+F.icon(x)+'<span>'+esc(x.t)+'<small>'+esc(sub||x.sub)+'</small></span><div class="go">'+ic('next')+'</div></div>'};
 function sl(n,m){var s='';for(var i=1;i<=m;i++)s+='<i class="'+(i<=n?'y':'')+'"></i>';return'<span class="sl">'+s+'</span>'}
 function sw(v){return'<span class="sw '+(v?'y':'')+'"></span>'}
-function li(z,k,a,i,t,sub,end,x){return'<div class="f li '+(x||'')+'"'+F.at(z,k,a)+'>'+ic(i)+'<span>'+t+(sub?'<small>'+sub+'</small>':'')+'</span>'+(end||'<span></span>')+'</div>'}
+function li(z,k,a,i,t,sub,end,x){return'<div class="f li '+(x||'')+'"'+F.at(z,k,a)+'>'+ic(i)+'<span>'+t+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+(end||'<span></span>')+'</div>'}
+function val(s){return'<span class="val">'+esc(s)+'</span>'}
 function plain(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+F.linkName=function(){return{off:'Não conectado',joining:'Conectando',asking:'Aguardando você aceitar',ok:'Conectado',refused:'Recusado',fail:'Sem resposta'}[F.tv.link]};
+var LINK={off:['Mostrar os apps da sua TV','A TV vai perguntar se o FluxCode pode acessar seus aplicativos, entradas, canais e volume. Você aceita uma vez só, com o controle.','Conectar'],
+ joining:['Conectando','Só um instante.','Aguarde'],asking:['Aceite na tela da TV','Um pedido da LG apareceu na tela. Escolha Aceitar ou Permitir para o FluxCode ler seus aplicativos.','Aguardando'],
+ ok:['Tudo conectado','Seus aplicativos, entradas e volume já aparecem na Home.','Concluir'],
+ refused:['Acesso recusado','Sem essa permissão, a Home mostra só os aplicativos mais conhecidos que estiverem instalados.','Tentar de novo'],
+ fail:['A TV não respondeu','Nas configurações da TV, procure por LG Connect Apps ou Gerenciamento de conexão móvel, ative e tente de novo.','Tentar de novo']};
 var P={
-apps:function(){return'<h3>Aplicativos</h3><div class="g">'+F.app('apps')+'</div>'},
-quick:function(){var S=F.S;return'<h3>Menu rápido</h3>'+li('quick','dim','adj:dim','sun','Brilho','',sl(5-S.dim,5))+li('quick','night','tog:night','moon','Modo noturno','Tons quentes',sw(S.night))+li('quick','still','tog:still','wave','Reduzir movimento','',sw(S.still))+li('quick','timer','timer','clock','Temporizador','','<span class="val">'+F.timers[S.timer]+'</span>')},
-note:function(){var n=F.S.notes;return'<h3>Notificações</h3>'+(n.length?n.map(function(i){var x=F.notes[i];return li('note',i,'read:'+i,x[2],x[0],x[1])}).join('')+li('note','all','clear','x','Limpar tudo')+'<p class="hint">OK marca como lida</p>':li('note','none','close','back','Tudo em dia','Nenhum aviso novo'))},
-prof:function(){return'<h3>Quem está assistindo?</h3>'+F.profiles.map(function(p,i){return li('prof',i,'prof:'+i,'user',p[0],i===F.S.prof?'Perfil atual':'','',i===F.S.prof?'cur':'')}).join('')},
-set:function(){var S=F.S,o,m=/Chrom\w*\/(\d+)/.exec(navigator.userAgent),c=[['layers','Aparência'],['wave','Movimento'],['info','Sistema']].map(function(x,i){return li('cats',i,'cat:'+i,x[0],x[1],'','',i===cat?'cur':'')}).join('');
- if(cat===0)o=li('opts','azul','tog:azul','moon','Tema','OK alterna entre os dois','<span class="val">'+(S.azul?'Azul profundo':'Grafite')+'</span>')+li('opts','alpha','adj:alpha','layers','Transparência das janelas','',sl(S.alpha,4))+li('opts','dim','adj:dim','sun','Brilho da interface','',sl(5-S.dim,5));
- else if(cat===1)o=li('opts','still','tog:still','wave','Reduzir movimento','Mantém contorno e destaque',sw(S.still))+li('opts','scale','adj:scale','grid','Ampliação do foco','',sl(S.scale+1,3));
- else o=li('opts','eng','noop','web','Motor web',m?'Chromium '+m[1]:'Outro navegador')+li('opts','ver','noop','info','Versão','FluxCode 1.3')+li('opts','reset','reset','back','Restaurar padrões');
- return'<h3>Configurações</h3><div class="cols"><div>'+c+'</div><div>'+o+'<p class="hint">Setas laterais ajustam. Voltar retorna às categorias.</p></div></div>'},
-det:function(){var w=F.works[F.det],s=F.S.saved.indexOf(F.det)>=0;return'<div class="pic" style="'+F.bg(F.det)+'"></div><div class="tx"><h3>'+w.t+'</h3><p class="m">'+F.kinds[w.k]+', '+w.g+', '+w.d+'</p><p>'+w.s+'</p></div><div class="bs">'+(w.soon?'<div class="f btn p"'+F.at('det','play','remind')+'>'+ic('bell')+'Lembrar em '+w.soon+'</div>':'<div class="f btn p"'+F.at('det','play','play')+'>'+ic('play')+'Assistir</div>')+'<div class="f btn"'+F.at('det','save','save')+'>'+ic('heart')+(s?'Remover':'Salvar')+'</div></div>'},
-busca:function(){var k='abcdefghijklmnopqrstuvwxyz0123456789'.slice(0,30).split('').map(function(c){return'<div class="f key"'+F.at('keys',c,'key:'+c)+'>'+c+'</div>'}).join('');
- var r=Object.keys(F.works).filter(function(i){var w=F.works[i];return q&&plain(w.t+' '+w.g+' '+F.kinds[w.k]).indexOf(q.replace(/\s+$/,''))>=0}).slice(0,5);
- return'<h3>Buscar</h3><div id="q" class="'+(q?'':'e')+'">'+(q||'Título, gênero ou tipo')+'</div><div id="keys">'+k.replace(/<div class="f key"[^>]*keys-[0-3]"[^>]*>.<\/div>/g,'')+'<div class="f key w"'+F.at('keys','sp','key: ')+'>Espaço</div><div class="f key w"'+F.at('keys','del','del')+'>Apagar</div></div><div id="res">'+(r.length?r.map(function(i){return'<div class="f cw"'+F.at('res',i,'det:'+i)+'><i style="'+F.bg(i)+'"></i><span>'+F.works[i].t+'<small>'+F.works[i].g+'</small></span>'+ic('next')+'</div>'}).join(''):'<p class="hint">'+(q?'Nenhum título encontrado.':'Os resultados aparecem aqui enquanto você digita.')+'</p>')+'</div>'}
+apps:function(){return'<h3>Todos os aplicativos</h3><div id="gw"><div id="gg">'+F.tv.apps.map(function(x){return'<div class="f ga"'+F.at('apps',x.id,F.run(x))+'>'+F.icon(x)+'<span>'+esc(x.t)+'</span></div>'}).join('')+'</div></div>'+(F.tv.apps.length?'':'<div class="bs">'+'<div class="f btn p"'+F.at('apps','link','open:link')+'>'+ic('plug')+'Conectar à TV</div></div>')},
+vol:function(){var T=F.tv,ok=T.volume!==null;return'<h3>Som e tela</h3>'+(ok?li('vol','v','adj:vol','sound','Volume',T.muted?'Sem som':'','<span class="big">'+T.volume+'</span>')+'<div class="meter"><i style="transform:scaleX('+(T.muted?0:T.volume/100)+')"></i></div>'+li('vol','m','mute','mute','Mudo','',sw(T.muted)):li('vol','link','open:link','plug','Conectar à TV','Necessário para controlar o volume'))+li('vol','n','tog:night','moon','Modo noturno','Tons quentes no FluxCode',sw(F.S.night))+(ok?'<p class="hint">Setas laterais mudam o volume</p>':'')},
+set:function(){var S=F.S,T=F.tv,o,m=/Chrom\w*\/(\d+)/.exec(navigator.userAgent),c=[['layers','Aparência'],['wave','Movimento'],['tv','Sua TV']].map(function(x,i){return li('cats',i,'cat:'+i,x[0],x[1],'','',i===cat?'cur':'')}).join('');
+ if(cat===0)o=li('opts','azul','tog:azul','moon','Tema','OK alterna entre os dois',val(S.azul?'Azul profundo':'Grafite'))+li('opts','alpha','adj:alpha','layers','Transparência das janelas','',sl(S.alpha,4))+li('opts','dim','adj:dim','sun','Brilho da interface','',sl(5-S.dim,5));
+ else if(cat===1)o=li('opts','still','tog:still','wave','Reduzir movimento','Desliga as animações do fundo',sw(S.still))+li('opts','scale','adj:scale','grid','Ampliação do foco','',sl(S.scale+1,3))+li('opts','reset','reset','back','Restaurar padrões');
+ else o=li('opts','link','open:link','plug','Acesso aos aplicativos',F.tv.apps.length+' apps, '+T.inputs.length+' entradas, '+T.channels.length+' canais',val(F.linkName()))+li('opts','model','noop','tv','Modelo',T.info.firmwareVersion?'Firmware '+T.info.firmwareVersion:'',val(T.info.modelName||'Não informado'))+li('opts','os','noop','info','webOS',m?'Motor Chromium '+m[1]:'',val(T.info.sdkVersion||'Não informado'))+li('opts','net','noop','web','Rede',T.net?(T.online?'Com internet':'Sem internet'):'',val(T.net||'Não informada'));
+ return'<h3>Configurações</h3><div class="cols"><div>'+c+'</div><div>'+o+'<p class="hint">'+(cat===2?'FluxCode 2.0':'Setas laterais ajustam. Voltar retorna às categorias.')+'</p></div></div>'},
+link:function(){var s=F.tv.link,x=LINK[s];return'<div class="orb '+(s==='asking'||s==='joining'?'go2':s==='ok'?'yes':'')+'"><u></u><u></u>'+ic(s==='ok'?'check':'tv')+'</div><h3>'+x[0]+'</h3><p>'+x[1]+'</p><div class="bs"><div class="f btn p"'+F.at('link','go',s==='ok'?'close':'connect')+'>'+x[2]+'</div>'+(s==='ok'?'':'<div class="f btn"'+F.at('link','no','close')+'>Agora não</div>')+'</div>'},
+busca:function(){var k='abcdefghijklmnopqrstuvwxyz'.split('').map(function(c){return'<div class="f key"'+F.at('keys',c,'key:'+c)+'>'+c+'</div>'}).join(''),t=plain(q).replace(/\s+$/,'');
+ var r=t?F.tv.apps.concat(F.tv.inputs,F.tv.channels).filter(function(x){return plain(x.t+' '+x.sub).indexOf(t)>=0}).slice(0,5):[];
+ return'<h3>Buscar na TV</h3><div id="q" class="'+(q?'':'e')+'">'+(q||'Aplicativo, entrada ou canal')+'</div><div id="keys">'+k+'<div class="f key w"'+F.at('keys','sp','key: ')+'>Espaço</div><div class="f key w"'+F.at('keys','del','del')+'>Apagar</div></div><div id="res">'+(r.length?r.map(function(x){return F.row('res',x)}).join(''):'<p class="hint">'+(t?'Nada encontrado nesta TV.':'Os resultados aparecem aqui enquanto você digita.')+'</p>')+'</div>'}
 };
 $('panels').outerHTML=Object.keys(P).map(function(k){return'<div id="p-'+k+'" class="panel"></div>'}).join('');
-F.paint=function(){if(F.open){$('p-'+F.open).innerHTML=P[F.open]();F.refocus()}};
-F.show=function(n){if(!F.open)ret=F.key;else $('p-'+F.open).classList.remove('open');F.open=n;if(n==='set')cat=0;if(n==='busca')q='';
- var p=$('p-'+n);p.innerHTML=P[n]();p.classList.add('open');tv.classList.add('modal');tv.classList.remove('side');
- F.focus(n==='prof'?F.find('prof-'+F.S.prof):p.querySelector('.f'))};
-F.close=function(){if(!F.open)return;$('p-'+F.open).classList.remove('open');F.open=null;tv.classList.remove('modal');F.draw();F.jump(F.find(ret)||F.first('rec')||F.first('hero'))};
+F.paint=function(){if(!F.open)return;var y=F.gy||0;$('p-'+F.open).innerHTML=P[F.open]();if(F.open==='apps'&&$('gg'))$('gg').style.transform='translateY('+-y+'px)';F.refocus()};
+F.show=function(n,c){if(!F.open)ret=F.key;else $('p-'+F.open).classList.remove('open');F.open=n;F.gy=0;if(n==='set')cat=c||0;if(n==='busca')q='';
+ var p=$('p-'+n);p.innerHTML=P[n]();p.classList.add('open');tv.classList.add('modal');tv.classList.remove('side');F.focus(n==='set'&&c?F.find('cats-'+c):p.querySelector('.f'))};
+F.close=function(){if(!F.open)return;$('p-'+F.open).classList.remove('open');F.open=null;tv.classList.remove('modal');F.draw();F.jump(F.find(ret)||F.first('hero'))};
 F.setCat=function(e){if(e.dataset.z==='cats'){var c=+e.dataset.k.slice(5);if(c!==cat){cat=c;F.paint()}}};
 F.type=function(c){if(c===null)q=q.slice(0,-1);else if(q.length<22&&!(c===' '&&!q))q+=c;F.paint()};
-F.adj=function(k,n){var S=F.S,c=function(v,m){return Math.max(0,Math.min(m,v))};if(k==='alpha')S.alpha=c(S.alpha+n,4);if(k==='scale')S.scale=c(S.scale+n,2);if(k==='dim')S.dim=c(S.dim-n,4);F.apply();F.paint()};
+F.adj=function(k,n){var S=F.S,c=function(v,m){return Math.max(0,Math.min(m,v))};if(k==='vol'){F.tv.setVolume(F.tv.volume+n);F.paint();return}if(k==='alpha')S.alpha=c(S.alpha+n,4);if(k==='scale')S.scale=c(S.scale+n,2);if(k==='dim')S.dim=c(S.dim-n,4);F.apply();F.paint()};
 F.moveIn=function(d,e){var a=e.dataset.a,z=e.dataset.z,n;
  if((d==='left'||d==='right')&&a.indexOf('adj:')===0)return F.adj(a.slice(4),d==='right'?1:-1);
  if(z==='cats'&&d==='right')return F.focus(F.first('opts'));
  if(z==='opts'&&d==='left')return F.focus(F.find('cats-'+cat));
  if(z==='res'&&d==='left')return F.focus(F.closest(['keys'],e));
- n=F.near(z,d,e);if(!n&&z==='keys'&&d==='right'&&F.first('res'))n=F.closest(['res'],e);
+ n=F.near(z,d,e);if(!n&&z==='apps'&&d==='down'){var L=F.list(z),i=L.indexOf(e);if(Math.floor(i/6)<Math.floor((L.length-1)/6))n=L[L.length-1]}
+ if(!n&&z==='keys'&&d==='right'&&F.first('res'))n=F.closest(['res'],e);
  if(n){F.focus(n);F.setCat(n)}};
-F.backIn=function(){if(F.cur.dataset.z==='opts')F.focus(F.find('cats-'+cat));else F.close()};
+F.backIn=function(){if(F.cur&&F.cur.dataset.z==='opts')F.focus(F.find('cats-'+cat));else F.close()};
 F.enterCat=function(){F.focus(F.first('opts'))};
 })(window.Flux);
