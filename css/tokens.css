@@ -1,21 +1,23 @@
-/* FluxCode Design System v2.0 - Floating Architecture
-   Alvo: Chromium 79 (webOS 6.0) e 87 (webOS 22). */
+/* FluxCode Design System v3 - Floating Architecture, tela inteira
+   Alvo: Chromium 79 (webOS 6.0) e 87 (webOS 22). Margem segura da LG: 20 px. */
 @font-face{font-family:Unbounded;font-weight:200 900;src:url(../assets/fonts/unbounded.woff2) format("woff2")}
 @font-face{font-family:Figtree;font-weight:300 900;src:url(../assets/fonts/figtree.woff2) format("woff2")}
 :root{
   color-scheme:dark;
-  /* Tema Grafite (padrao) */
-  --glass:13,14,17;--panel:24,26,30;--veil:rgba(6,7,9,.2);
-  --group:rgba(255,255,255,.13);--fill:rgba(255,255,255,.1);--fill-2:rgba(255,255,255,.2);
-  --edge:rgba(255,255,255,.34);--edge-2:rgba(255,255,255,.12);
-  --ink:#f6f8f9;--ink-2:#b9c0c5;--accent:#a6d3dd;--accent-2:#5f95a3;--soft:#e9eff1;--on-light:#0e1114;
-  --pa:.82; /* opacidade do vidro */
-  --r-card:26px;--r-in:20px;--r-group:30px;--r-win:56px;--r-pill:999px;
-  --sh-rest:0 8px 22px rgba(0,0,0,.28);--sh-lift:0 24px 50px rgba(0,0,0,.6);--sh-win:0 40px 90px rgba(0,0,0,.5);
-  --t-focus:200ms;--t-layer:380ms;--ease:cubic-bezier(.22,.8,.24,1);--fs:1.05
+  --group:rgba(255,255,255,.1);--fill:rgba(255,255,255,.1);--fill-2:rgba(255,255,255,.2);
+  --edge:rgba(255,255,255,.3);--edge-2:rgba(255,255,255,.13);
+  --ink:#f7f8f8;--ink-2:#c3c9cc;--soft:#eef1f1;--on-light:#0e1114;
+  --pa:.62;
+  --r-card:26px;--r-group:34px;--r-pill:999px;
+  --sh-rest:0 8px 22px rgba(0,0,0,.26);--sh-lift:0 24px 50px rgba(0,0,0,.6);--sh-win:0 30px 70px rgba(0,0,0,.42);
+  --t-focus:200ms;--t-layer:380ms;--ease:cubic-bezier(.22,.8,.24,1);--fs:1.05;
+  /* Tema Abissal (padrao) */
+  --glass:4,16,36;--panel:9,28,56;--deep:3,11,26;--accent:#8fcbe6;--accent-2:#4f86a6;--glow:#2b6f9c
 }
-:root.azul{
-  --glass:5,20,46;--panel:9,32,68;--veil:rgba(2,14,40,.56);
-  --group:rgba(96,176,235,.15);--fill:rgba(120,195,240,.13);--fill-2:rgba(120,195,240,.25);
-  --edge:rgba(140,215,250,.36);--edge-2:rgba(140,215,250,.15);--ink-2:#a9c8dc;--accent:#a3cbe6;--accent-2:#5b8fb5
-}
+.t-grafite{--glass:13,14,17;--panel:26,28,32;--deep:7,8,10;--accent:#a6d3dd;--accent-2:#5f95a3;--glow:#8a7f73}
+.t-aurora{--glass:3,22,24;--panel:8,40,41;--deep:2,13,16;--accent:#9adbbd;--accent-2:#3f8f78;--glow:#2f7fa0}
+.t-jabuticaba{--glass:19,11,32;--panel:38,24,58;--deep:11,6,20;--accent:#cfb4e2;--accent-2:#85659c;--glow:#b0607f}
+.t-cobre{--glass:26,14,9;--panel:52,30,20;--deep:16,8,5;--accent:#e8b993;--accent-2:#a5673f;--glow:#8c3f3f}
+.t-mata{--glass:13,20,12;--panel:32,45,29;--deep:6,11,6;--accent:#bfd2a3;--accent-2:#6f8653;--glow:#a08c4a}
+.t-vinho{--glass:28,8,16;--panel:58,20,34;--deep:16,4,8;--accent:#ebaab0;--accent-2:#a34e61;--glow:#6a3f86}
+.t-duna{--glass:23,19,13;--panel:49,41,29;--deep:14,11,7;--accent:#dfc99b;--accent-2:#94794b;--glow:#7d5a48}

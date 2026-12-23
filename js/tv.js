@@ -19,7 +19,7 @@ var PAL=['#3d6f80','#4d5f8c','#6b5f86','#3f7a70','#7a6757','#566b7a','#80606c'];
 function hash(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
 function color(c,id){return/^#[0-9a-f]{6}$/i.test(c||'')?c:PAL[hash(id)%PAL.length]}
 function icon(u){return/^(https?:\/\/(127\.0\.0\.1|localhost|\d+\.\d+\.\d+\.\d+)[:\/]|data:image\/)/.test(u||'')?u:''}
-function mk(type,id,t,o){return Object.assign({type:type,id:String(id),t:String(t||id),scene:F.scenes[hash(String(id))%F.scenes.length],color:color(o.color,String(id)),icon:icon(o.icon),sub:(o.sub||'').replace(/^./,function(c){return c.toUpperCase()})},o.x||{})}
+function mk(type,id,t,o){return Object.assign({type:type,id:String(id),t:String(t||id),scene:hash(String(id))%5,color:color(o.color,String(id)),icon:icon(o.icon),sub:(o.sub||'').replace(/^./,function(c){return c.toUpperCase()})},o.x||{})}
 function isInput(id){return/\.(hdmi\d|externalinput|av\d|scart|component)/i.test(id)}
 function cache(){put(KC,{apps:T.apps,inputs:T.inputs,channels:T.channels.slice(0,300)})}
 function setApps(L){var seen={};T.apps=L.filter(function(a){return a&&a.id&&a.id.indexOf(SELF)!==0&&!isInput(a.id)&&!seen[a.id]&&(seen[a.id]=1)}).map(function(a){

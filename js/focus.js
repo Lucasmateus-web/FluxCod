@@ -1,15 +1,16 @@
 /* Navegacao por zonas: cada direcao so alcanca zonas declaradas aqui, entao o foco nunca pula de regiao.
    Cada destino e uma lista de grupos: se o primeiro estiver vazio, tenta o seguinte. */
 (function(F){'use strict';
-var tv=document.getElementById('tv'),C=['tabs','hero','rec'],R=['srch','trend','cont'];
-var MAP={side:{right:[['nav']]},
- nav:{left:[['side']],right:[C],down:[['dock']]},
- tabs:{left:[['nav']],right:[['srch']],down:[['hero']]},
- hero:{left:[['nav']],right:[R],up:[['tabs']],down:[['rec'],['dock']]},
- rec:{left:[['nav']],right:[['cont'],['trend']],up:[['hero']],down:[['dock']]},
- srch:{left:[['tabs']],down:[['trend'],['cont'],['dock']]},trend:{left:[C],up:[['srch']],down:[['cont'],['dock']]},cont:{left:[C],up:[['trend'],['srch']],down:[['dock']]},
- dock:{left:[['side']],up:[['nav','rec','cont'],['hero']]}};
-var VERT={side:1,nav:1,trend:1,cont:1},OPP={up:'down',down:'up',left:'right',right:'left'},origin=null;
+var tv=document.getElementById('tv'),L1=['side'];
+var MAP={side:{right:[['hero']]},
+ top:{left:[L1],down:[['hero','trend','cont']]},
+ hero:{left:[L1],right:[['trend','cont']],up:[['top']],down:[['chips']]},
+ trend:{left:[['hero']],up:[['top']],down:[['cont'],['rec'],['dock']]},
+ cont:{left:[['hero','chips']],up:[['trend'],['top']],down:[['rec'],['dock']]},
+ chips:{left:[L1],right:[['cont'],['trend']],up:[['hero']],down:[['rec'],['dock']]},
+ rec:{left:[L1],up:[['chips','cont']],down:[['dock']]},
+ dock:{left:[L1],up:[['rec'],['chips']]}};
+var VERT={side:1,trend:1,cont:1},OPP={up:'down',down:'up',left:'right',right:'left'},origin=null;
 F.cur=null;F.key=null;
 F.find=function(k){if(!k)return null;var a=tv.querySelectorAll('.f');for(var i=0;i<a.length;i++)if(a[i].dataset.k===k)return a[i];return null};
 F.list=function(z){return[].slice.call(tv.querySelectorAll('[data-z="'+z+'"]'))};
@@ -28,7 +29,7 @@ F.move=function(d){var e=F.cur;if(!e)return;if(F.open)return F.moveIn(d,e);
  if(z==='side'&&d==='right'){F.jump(F.find(F.back)||F.first('hero'));return}
  if(!!VERT[z]===v)n=L[i+step];
  if(!n&&origin&&origin.to===F.key&&origin.d===OPP[d])n=F.find(origin.from);
- if(!n&&MAP[z][d])n=z==='nav'&&d==='left'?F.first('side'):MAP[z][d].reduce(function(a,g){return a||best(g,e,!v)},null);
+ if(!n&&MAP[z][d])n=MAP[z][d].reduce(function(a,g){return a||best(g,e,!v)},null);
  if(n){var x=n.dataset.z!==z;origin=x?{from:F.key,to:n.dataset.k,d:d}:null;F.focus(n)}};
 F.near=function(z,d,e){var c=mid(e),h=d==='left'||d==='right',b=null,s=1e9;F.list(z).forEach(function(q){if(q===e)return;
  var m=mid(q),dx=m[0]-c[0],dy=m[1]-c[1],p=d==='up'?-dy:d==='down'?dy:d==='left'?-dx:dx,o=Math.abs(h?dy:dx);
